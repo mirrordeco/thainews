@@ -119,7 +119,7 @@ pnpm run seed:run
 
 ### Architecture Layers
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                    Presentation Layer                       │
 │         (Controllers, DTOs, Swagger, Validation)           │
@@ -139,9 +139,9 @@ pnpm run seed:run
 
 ### 1. Version Control Safety
 
-- ALWAYS use mirrordeco/thainews fork for all operations
+- ALWAYS use nazt/thainews fork for all operations
 - NEVER create issues/PRs on upstream repositories without permission
-- All GitHub operations should target --repo mirrordeco/thainews
+- All GitHub operations should target --repo nazt/thainews
 
 ### 2. No Force Flags
 
@@ -254,9 +254,12 @@ MAIL_DEFAULT_NAME=ThaiNews
 # 1. Update main branch
 git checkout main && git pull
 
-# 2. Create a detailed issue
-gh issue create --title "feat: Article recommendation system" --body "$(cat <<'EOF'
-## Overview
+# 2. Create a detailed issue using gh CLI (correct format)
+gh issue create \
+  --title "feat: Article recommendation system" \
+  --label "enhancement" \
+  --label "feature" \
+  --body "## Overview
 Implement an intelligent article recommendation system based on user reading history and article similarity.
 
 ## Current State
@@ -281,9 +284,7 @@ Implement an intelligent article recommendation system based on user reading his
 - [ ] Non-logged users get popular articles
 - [ ] Performance: <100ms response time
 - [ ] Unit tests with >80% coverage
-- [ ] E2E tests for recommendation flow
-EOF
-)"
+- [ ] E2E tests for recommendation flow"
 ```
 
 ### Implementation Workflow
@@ -353,7 +354,39 @@ Purpose: Save the current session state and context
    pnpm run migration:show
    ```
 
-2. Create GitHub Context Issue with ThaiNews-specific template
+2. Create GitHub Context Issue with ThaiNews-specific template:
+
+   ```bash
+   gh issue create \
+     --title "Context: $(date +'%Y-%m-%d %H:%M') - Current State" \
+     --label "context" \
+     --body "## Session Context
+
+   ### Current Branch
+   $(git branch --show-current)
+
+   ### Git Status
+   \`\`\`
+   $(git status --porcelain)
+   \`\`\`
+
+   ### Recent Commits
+   \`\`\`
+   $(git log --oneline -5)
+   \`\`\`
+
+   ### Services Running
+   \`\`\`
+   $(docker ps --format 'table {{.Names}}\t{{.Status}}')
+   \`\`\`
+
+   ### Key Discoveries
+   - [Add discoveries here]
+
+   ### Next Steps
+   - [Add next steps here]"
+   ```
+
 3. Compact Conversation: `/compact`
 
 ### Short Code: `nnn`
@@ -393,7 +426,7 @@ Create retrospective with architecture insights:
 
 ### Project Structure
 
-```
+```text
 src/
 ├── common/                 # Shared utilities and base classes
 ├── config/                # Configuration modules
@@ -464,6 +497,11 @@ pnpm run format          # Format with Prettier
 docker-compose up -d      # Start all services
 docker-compose logs -f    # View logs
 docker-compose down       # Stop all services
+
+# GitHub Issues (Correct Format)
+gh issue create --title "Title" --label "bug" --label "priority-high"
+gh issue list --label "feature"
+gh issue view 123
 ```
 
 ## Development Practices
@@ -480,7 +518,7 @@ docker-compose down       # Stop all services
 
 ### Commit Message Format
 
-```
+```text
 [type]: [brief description]
 
 - What: [specific changes]

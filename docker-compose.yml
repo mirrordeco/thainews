@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: thainews-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: thainews
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: thainews
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - thainews-network
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: thainews-mailhog
+    restart: unless-stopped
+    ports:
+      - '1025:1025'  # SMTP
+      - '8025:8025'  # Web UI
+    networks:
+      - thainews-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  thainews-network:
+    driver: bridge

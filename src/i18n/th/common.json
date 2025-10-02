@@ -1,0 +1,14 @@
+{
+  "welcome": "ยินดีต้อนรับสู่ ThaiNews",
+  "success": "สำเร็จ",
+  "error": "ข้อผิดพลาด",
+  "notFound": "ไม่พบข้อมูล",
+  "unauthorized": "ไม่มีสิทธิ์เข้าถึง",
+  "forbidden": "ถูกห้าม",
+  "badRequest": "คำขอไม่ถูกต้อง",
+  "internalServerError": "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
+  "validationError": "ข้อมูลไม่ถูกต้อง",
+  "created": "สร้างสำเร็จ",
+  "updated": "อัพเดทสำเร็จ",
+  "deleted": "ลบสำเร็จ"
+}

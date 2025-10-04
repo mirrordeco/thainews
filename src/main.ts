@@ -8,6 +8,9 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import helmet from '@fastify/helmet';
 import compression from '@fastify/compress';
+import fastifyStatic from '@fastify/static';
+import multipart from '@fastify/multipart';
+import { join } from 'path';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -30,6 +33,20 @@ async function bootstrap() {
   // Compression
   await app.register(compression, {
     encodings: ['gzip', 'deflate'],
+  });
+
+  // Multipart/form-data support for file uploads
+  await app.register(multipart, {
+    limits: {
+      fileSize: parseInt(process.env.FILE_MAX_SIZE || '10485760', 10), // 10MB default
+      files: parseInt(process.env.FILE_MAX_FILES || '10', 10), // 10 files max
+    },
+  });
+
+  // Static files (for local file uploads)
+  await app.register(fastifyStatic, {
+    root: join(process.cwd(), 'uploads'),
+    prefix: '/uploads/',
   });
 
   // CORS
@@ -78,19 +95,14 @@ async function bootstrap() {
       .build();
 
     const document = SwaggerModule.createDocument(app, config);
-    SwaggerModule.setup(
-      process.env.SWAGGER_PATH || 'docs',
-      app,
-      document,
-      {
-        swaggerOptions: {
-          persistAuthorization: true,
-        },
+    SwaggerModule.setup(process.env.SWAGGER_PATH || 'docs', app, document, {
+      swaggerOptions: {
+        persistAuthorization: true,
       },
-    );
+    });
   }
 
-  const port = parseInt(process.env.APP_PORT, 10) || 3000;
+  const port = parseInt(process.env.APP_PORT || '3000', 10);
   await app.listen(port, '0.0.0.0');
 
   console.log(`

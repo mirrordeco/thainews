@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import {
   I18nModule,
   AcceptLanguageResolver,
@@ -10,15 +11,27 @@ import {
 } from 'nestjs-i18n';
 import { join } from 'path';
 import databaseConfig from './config/database.config';
+import authConfig from './config/auth.config';
+import fileConfig from './config/file.config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './modules/auth/auth.module';
+import { UserModule } from './modules/user/user.module';
+import { FileModule } from './modules/file/file.module';
+import { CategoryModule } from './modules/category/category.module';
+import { TagModule } from './modules/tag/tag.module';
+import { ArticleModule } from './modules/article/article.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { HealthModule } from './modules/health/health.module';
+import { JwtAuthGuard } from './modules/auth/guard/jwt-auth.guard';
+import { RolesGuard } from './modules/auth/guards/roles.guard';
 
 @Module({
   imports: [
     // Configuration
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [databaseConfig],
+      load: [databaseConfig, authConfig, fileConfig],
       envFilePath: ['.env'],
     }),
 
@@ -63,8 +76,30 @@ import { AppService } from './app.service';
         new QueryResolver(['lang', 'locale']),
       ],
     }),
+
+    // Feature Modules
+    AuthModule,
+    UserModule,
+    FileModule,
+    CategoryModule,
+    TagModule,
+    ArticleModule,
+    DashboardModule,
+    HealthModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // Global JWT authentication guard
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    // Global roles guard
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+  ],
 })
 export class AppModule {}

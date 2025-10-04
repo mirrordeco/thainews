@@ -38,14 +38,21 @@ export class UserRepository implements UserRepositoryPort {
 
   async update(id: string, user: Partial<User>): Promise<User> {
     await this.repository.update(id, user);
-    return this.findById(id);
+    const updatedUser = await this.findById(id);
+    if (!updatedUser) {
+      throw new Error(`User with ID ${id} not found after update`);
+    }
+    return updatedUser;
   }
 
   async delete(id: string): Promise<void> {
     await this.repository.softDelete(id);
   }
 
-  async findAll(page: number = 1, limit: number = 10): Promise<[User[], number]> {
+  async findAll(
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<[User[], number]> {
     const skip = (page - 1) * limit;
     return this.repository.findAndCount({
       skip,
